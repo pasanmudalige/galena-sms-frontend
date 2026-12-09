@@ -57,6 +57,16 @@
       </div>
     </q-drawer>
 
+    <q-dialog v-model="showPromo">
+      <q-card class="promo-card">
+        <q-btn flat round dense icon="close" class="promo-close" aria-label="Close" v-close-popup />
+        <img :src="posterImg" :alt="batch.title" class="promo-img" />
+        <div class="promo-actions">
+          <q-btn unelevated no-caps label="Batch details" icon-right="arrow_downward" class="promo-btn" @click="goToBatch" />
+        </div>
+      </q-card>
+    </q-dialog>
+
     <main>
       <section id="hero" class="hero-section">
         <div class="hero-orb hero-orb-one"></div>
@@ -103,6 +113,33 @@
           </div>
         </div>
         <div class="hero-wave"></div>
+      </section>
+
+      <section v-if="batchActive" id="new-batch" class="section-block batch-section">
+        <div class="page-shell batch-grid">
+          <div class="batch-poster">
+            <img :src="posterImg" :alt="batch.title" loading="lazy" />
+          </div>
+          <div class="batch-copy">
+            <span class="section-kicker"><q-icon name="new_releases" /> New batch starting soon</span>
+            <h2>{{ batch.title }}</h2>
+            <p>{{ batch.subtitle }}</p>
+            <div class="batch-cards">
+              <div v-for="g in batch.groups" :key="g.name" class="batch-card">
+                <div class="batch-card-head">{{ g.name }}</div>
+                <div class="batch-date"><strong>{{ g.date }}</strong><span>{{ g.day }}</span></div>
+                <ul>
+                  <li><q-icon name="schedule" /> {{ g.time }}</li>
+                  <li><q-icon name="location_on" /> {{ g.venue }}</li>
+                </ul>
+              </div>
+            </div>
+            <div class="hero-actions">
+              <q-btn unelevated no-caps label="Register now" to="/student-register" class="primary-cta" icon-right="arrow_forward" />
+              <q-btn outline no-caps label="WhatsApp us" :href="batch.whatsapp" target="_blank" class="secondary-cta batch-wa" icon="whatsapp" />
+            </div>
+          </div>
+        </div>
       </section>
 
       <section id="about" class="section-block about-section">
@@ -240,6 +277,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useQuasar } from 'quasar'
 import vishwaTeacher from 'assets/teacher-vishwa-physics.webp'
 import kashmiraTeacher from 'assets/teacher-kashmira-chemistry.webp'
+import posterImg from 'assets/chemistry-2029-poster.webp'
 
 defineOptions({ name: 'WebPage' })
 
@@ -248,6 +286,7 @@ const drawer = ref(false)
 const currentYear = computed(() => new Date().getFullYear())
 const navigation = [
   { id: 'hero', label: 'Home', icon: 'home' },
+  { id: 'new-batch', label: 'New Batch', icon: 'new_releases' },
   { id: 'about', label: 'About', icon: 'auto_awesome' },
   { id: 'courses', label: 'Classes', icon: 'school' },
   { id: 'teachers', label: 'Teachers', icon: 'co_present' },
@@ -303,6 +342,26 @@ const impact = [
   { title: 'A motivating community', text: 'Progress alongside students who are working toward the same goal.', icon: 'diversity_3' },
 ]
 
+
+// ---- New batch campaign (edit this block for each new intake) ----
+const batch = {
+  id: 'chemistry-2029-dec2026',
+  showUntil: '2027-01-05', // campaign hides itself after this date
+  title: 'Chemistry – 2029 A/L',
+  subtitle: 'New classes with Kashmira Karunanayaka (B.Sc, University of Kelaniya). Choose the group that suits you.',
+  whatsapp: 'https://wa.me/94715368553',
+  groups: [
+    { name: 'Group 01', date: 'December 27', day: 'Sunday', time: '8.30 AM – 11.30 AM', venue: 'Science Center, Galle' },
+    { name: 'Group 02', date: 'January 04', day: 'Monday (Night class)', time: '6.00 PM – 9.00 PM', venue: 'Princeton, Hiribura (Near Karapitiya)' },
+  ],
+}
+const batchActive = computed(() => new Date() <= new Date(batch.showUntil + 'T23:59:59'))
+const showPromo = ref(false)
+const goToBatch = () => {
+  showPromo.value = false
+  setTimeout(() => scrollTo('new-batch'), 350) // wait for the dialog to release scroll lock
+}
+
 const scrollTo = (sectionId) => document.getElementById(sectionId)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
 const scrollToAndClose = (sectionId) => { scrollTo(sectionId); drawer.value = false }
 const onContactSubmit = () => {
@@ -310,7 +369,10 @@ const onContactSubmit = () => {
   contactForm.value = { name: '', email: '', phone: '', message: '' }
 }
 
-onMounted(() => { document.documentElement.style.scrollBehavior = 'smooth' })
+onMounted(() => {
+  document.documentElement.style.scrollBehavior = 'smooth'
+  if (batchActive.value) setTimeout(() => { showPromo.value = true }, 600)
+})
 </script>
 
 <style scoped>
@@ -344,4 +406,10 @@ onMounted(() => { document.documentElement.style.scrollBehavior = 'smooth' })
 @media (max-width:1023px) { .hero-grid,.experience-grid { gap:35px; }.hero-copy h1 { font-size:3.7rem; }.floating-card-one { left:0; }.floating-card-two { right:0; }.course-grid { grid-template-columns:repeat(2,1fr); }.heading-row { gap:30px; }.teachers-layout { grid-template-columns:1fr; gap:40px; }.teachers-intro { max-width:720px; text-align:center; margin:auto; }.teachers-intro .section-kicker { margin:auto; }.teachers-note { justify-content:center; }.teacher-image-wrap { height:390px; }.experience-grid { grid-template-columns:1fr 1fr; }.contact-panel { grid-template-columns:1fr; }.contact-copy,.contact-form { padding:38px; } }
 @media (max-width:767px) { .landing-page { padding-top:68px; }.site-header,.header-inner { height:68px; }.header-logo { height:46px; }.page-shell { width:min(100% - 28px,1180px); }.hero-section { min-height:auto; padding:60px 0 95px; }.hero-grid { grid-template-columns:1fr; gap:32px; }.hero-copy { text-align:center; }.eyebrow { margin:auto; }.hero-copy h1 { font-size:clamp(2.8rem,13vw,4.1rem); }.hero-lead { font-size:1rem; }.hero-actions { justify-content:center; }.trust-row { justify-content:center; }.hero-visual { min-height:455px; }.main-visual-card { min-height:400px; }.atom-wrap { width:200px; height:200px; }.floating-card { min-width:175px; padding:11px; }.floating-card-one { top:30px; }.floating-card-two { bottom:25px; }.section-block { padding:75px 0; }.value-grid,.heading-row,.experience-grid,.impact-grid { grid-template-columns:1fr; }.value-card { min-height:auto; }.heading-row { gap:0; }.course-grid,.teacher-grid { grid-template-columns:1fr; }.modern-course-card { min-height:auto; }.modern-course-card p { min-height:auto; }.teacher-grid { width:min(100%,500px); margin:auto; }.teacher-image-wrap { height:440px; }.experience-copy { text-align:center; }.feature-list { text-align:left; }.dashboard-preview { margin-top:20px; }.impact-grid { gap:35px; }.impact-copy { text-align:center; }.contact-copy,.contact-form { padding:28px 22px; }.form-row { grid-template-columns:1fr; gap:0; }.footer-grid { grid-template-columns:1fr; text-align:center; }.footer-links,.footer-action { justify-content:center; }.footer-bottom { flex-direction:column; align-items:center; gap:8px; } }
 @media (max-width:480px) { .hero-copy h1 { font-size:2.75rem; }.hero-actions { display:grid; }.trust-row div { padding:0 11px; }.trust-row strong { font-size:.82rem; }.trust-row span { font-size:.66rem; }.hero-visual { min-height:420px; }.main-visual-card { width:96%; padding:21px; }.floating-card { min-width:155px; }.floating-card-two { right:-6px; }.section-heading h2,.experience-copy h2,.contact-copy h2 { font-size:2.25rem; }.preview-body { min-height:390px; padding:18px; }.preview-stats { gap:8px; }.preview-stats div { padding:14px; }.impact-copy h2 { font-size:3rem; } }
+.promo-card { width:min(520px,94vw); max-height:94vh; overflow:auto; border-radius:20px; background:#fff; position:relative; }.promo-img { display:block; width:100%; height:auto; }.promo-close { position:absolute; top:8px; right:8px; z-index:2; color:#fff; background:rgba(0,0,0,.55); }.promo-actions { padding:14px; }.promo-btn { width:100%; min-height:50px; border-radius:14px; font-weight:800; font-size:1rem; color:#fff!important; background:linear-gradient(135deg,#2563eb,#7c3aed)!important; }
+.batch-section { background:linear-gradient(140deg,#4a044e,#9d174d); color:#fff; }.batch-grid { display:grid; grid-template-columns:.9fr 1.1fr; gap:60px; align-items:center; }.batch-poster img { width:100%; height:auto; display:block; border-radius:22px; box-shadow:0 30px 70px rgba(0,0,0,.35); }.batch-copy h2 { font-size:clamp(2rem,3.6vw,3.2rem); line-height:1.1; margin:14px 0; font-weight:900; }.batch-copy p { color:#fbcfe8; line-height:1.7; margin:0 0 24px; }.batch-copy .section-kicker { background:rgba(255,255,255,.14); color:#fde68a; }
+.batch-cards { display:grid; grid-template-columns:1fr 1fr; gap:16px; }.batch-card { background:rgba(255,255,255,.1); border:1px solid rgba(255,255,255,.2); border-radius:18px; overflow:hidden; }.batch-card-head { background:#f97316; color:#fff; font-weight:800; padding:8px 16px; }.batch-date { padding:14px 16px 4px; display:grid; }.batch-date strong { font-size:1.5rem; color:#fde047; }.batch-date span { color:#fbcfe8; }.batch-card ul { list-style:none; margin:0; padding:8px 16px 16px; display:grid; gap:6px; font-size:.92rem; }.batch-card .q-icon { color:#fde047; margin-right:6px; }
+.batch-wa { color:#fff!important; border-color:rgba(255,255,255,.6)!important; }
+@media (max-width:1023px) { .batch-grid { grid-template-columns:1fr; gap:34px; }.batch-poster { max-width:480px; margin:0 auto; } }
+@media (max-width:480px) { .batch-cards { grid-template-columns:1fr; } }
 </style>
