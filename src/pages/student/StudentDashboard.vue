@@ -240,8 +240,7 @@
                       <q-item-section side>
                         <div class="text-right">
                           <div class="text-weight-bold text-warning">
-                            Rs.
-                            {{ formatCurrency(item.expected_amount || item.class?.class_fee || 0) }}
+                            {{ pendingLabel(item) }}
                           </div>
                           <q-chip color="warning" text-color="white" size="sm" icon="schedule">
                             Pending
@@ -521,7 +520,7 @@
                 </div>
                 <div class="col-auto">
                   <div class="text-weight-bold text-warning">
-                    Rs. {{ formatCurrency(item.expected_amount || item.class?.class_fee || 0) }}
+                    {{ pendingLabel(item) }}
                   </div>
                 </div>
               </div>
@@ -543,6 +542,7 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { api } from 'src/boot/axios'
+import { pendingBalances } from 'src/utils/pending-balances'
 import { useAuthStore } from 'src/stores/auth-store'
 import { useRouter } from 'vue-router'
 
@@ -604,19 +604,9 @@ const formatCurrency = (amount) => {
   return parseFloat(amount || 0).toFixed(2)
 }
 
-const pendingPaymentsList = computed(() => {
-  // Use pending_enrollments from API response if available
-  if (pendingEnrollments.value && pendingEnrollments.value.length > 0) {
-    return pendingEnrollments.value.map((enrollment) => ({
-      enrollment_id: enrollment.enrollment_id,
-      class: enrollment.class,
-      month_year: enrollment.month_year,
-      payment_status: 'pending',
-    }))
-  }
-  // Fallback: filter payments that are not paid
-  return payments.value.filter((p) => p.payment_status !== 'paid')
-})
+const pendingPaymentsList = computed(() => pendingEnrollments.value)
+const pendingLabel = (item) =>
+  item.outstanding_amount == null ? 'Amount unavailable' : 'Rs. ' + formatCurrency(item.outstanding_amount)
 
 const paidPaymentsList = computed(() => {
   return payments.value.filter((p) => p.payment_status === 'paid')
@@ -671,7 +661,7 @@ const loadStudentData = async () => {
           loadAttendance(student.id, attendance),
           loadClasses(student.id, enrollments),
           loadDocuments(),
-          loadPayments(),
+          loadPayments(enrollments),
         ])
       }
     }
@@ -741,20 +731,15 @@ const loadDocuments = async () => {
   }
 }
 
-const loadPayments = async () => {
+const loadPayments = async (enrollments) => {
   paymentsLoading.value = true
   try {
     const res = await api.get('/common/student/payments')
-    console.log('Payments API response:', res.data)
     if (res.status === 200 && res.data) {
       payments.value = res.data.data || []
-      // Get pending enrollments from API response (enrollments without paid payments for current month)
-      pendingEnrollments.value = res.data.pending_enrollments || []
-      console.log('Loaded payments:', payments.value.length, payments.value)
-      console.log('Pending enrollments:', pendingEnrollments.value.length, pendingEnrollments.value)
-      console.log('First pending enrollment structure:', pendingEnrollments.value[0])
-      console.log('Pending payments list:', pendingPaymentsList.value.length)
-      console.log('Paid payments:', paidPaymentsList.value.length)
+      pendingEnrollments.value = pendingBalances(
+        res.data.pending_enrollments || [], enrollments, payments.value,
+      )
       stats.value.pendingPayments = pendingEnrollments.value.length
 
       // Check if there are pending enrollments and show popup (only on initial load)

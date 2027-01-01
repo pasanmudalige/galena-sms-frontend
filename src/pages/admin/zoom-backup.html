@@ -1,0 +1,19 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><title>Galena • Offline class list</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<style>body{max-width:900px;margin:5% auto;font:16px system-ui}pre{white-space:pre-wrap;overflow-wrap:anywhere}</style>
+<h1>Galena · Emergency access</h1>
+<p>Open locally. Keep links private and delete this file after class.</p>
+<form><input type="password" required placeholder="Backup password"><button>Unlock</button></form><pre></pre>
+<script>
+document.querySelector('form').onsubmit=async event=>{
+event.preventDefault()
+const out=document.querySelector('pre')
+try{
+const data=Uint8Array.from(atob('BACKUP_PAYLOAD'),c=>c.charCodeAt(0))
+const key=await crypto.subtle.importKey('raw',new TextEncoder().encode(document.querySelector('input').value),'PBKDF2',false,['deriveKey'])
+const aes=await crypto.subtle.deriveKey({name:'PBKDF2',salt:data.slice(0,16),hash:'SHA-256',iterations:600000},key,{name:'AES-GCM',length:256},false,['decrypt'])
+out.textContent=new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:data.slice(16,28)},aes,data.slice(28)))
+document.querySelector('form').reset()
+}catch{out.textContent='Cannot unlock. Check password or browser support.'}
+}
+</script></html>

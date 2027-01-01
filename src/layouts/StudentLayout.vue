@@ -68,6 +68,7 @@ const authUser = ref(null)
 const menuItems = [
   { id: 'dashboard', title: 'Dashboard', icon: 'space_dashboard', route: '/student/dashboard', isUnderDevelopment: false },
   { id: 'classes', title: 'My Classes', icon: 'school', route: '/student/classes', isUnderDevelopment: false },
+  { id: 'live', title: 'Live Classes', icon: 'videocam', route: '/student/live', isUnderDevelopment: false },
   { id: 'documents', title: 'My Documents', icon: 'folder_open', route: '/student/documents', isUnderDevelopment: false },
   { id: 'attendance', title: 'My Attendance', icon: 'event_available', route: '/student/attendance', isUnderDevelopment: true },
   { id: 'payments', title: 'My Payments', icon: 'account_balance_wallet', route: '/student/payments', isUnderDevelopment: true },

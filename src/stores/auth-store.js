@@ -98,6 +98,9 @@ export const useAuthStore = defineStore('auth', {
         { id: 'classes', title: 'Manage Classes', icon: 'school', route: '/admin/classes' },
         { id: 'enrollments', title: 'Student Enrollment', icon: 'person_add', route: '/admin/enrollments' },
         { id: 'attendance', title: 'Mark Attendance', icon: 'how_to_reg', route: '/admin/attendance' },
+        ...(this.authUser?.role === 'admin' ? [
+          { id: 'online', title: 'Online Classes', icon: 'videocam', route: '/admin/online' },
+        ] : []),
         { id: 'documents', title: 'Manage Documents', icon: 'description', route: '/admin/documents' },
         { id: 'payments', title: 'Payments', icon: 'payments', route: '/admin/payments' },
       ]
